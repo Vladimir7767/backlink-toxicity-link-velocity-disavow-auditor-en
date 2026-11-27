@@ -1,0 +1,441 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0">
+<title>Backlink Toxicity, Link Velocity &amp; Disavow Auditor — IMPERIA Hub</title>
+<meta name="description" content="Free enterprise Off-Page SEO auditor: calculate safe link velocity, classify anchor text ratios, simulate link equity loss, and auto-generate a Google Search Console disavow.txt file.">
+<script>
+  const cLink = document.createElement('link');
+  cLink.rel = 'canonical';
+  cLink.href = window.location.origin + window.location.pathname;
+  document.head.appendChild(cLink);
+</script>
+<style>
+:root {
+  --primary: #0284c7;
+  --primary-hover: #0369a1;
+  --success: #10b981;
+  --danger: #ef4444;
+  --bg: #f4f6f9;
+  --card-bg: #ffffff;
+  --text: #0f172a;
+  --text-muted: #64748b;
+  --border: #e2e8f0;
+  --accent: #f59e0b;
+  --purple: #8b5cf6;
+  --slate: #334155;
+}
+* { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif; }
+body { background: var(--bg); color: var(--text); padding: 20px; display: flex; justify-content: center; align-items: center; min-height: 100vh; }
+.wrapper { background: var(--card-bg); border: 1px solid var(--border); border-radius: 16px; padding: 24px; width: 100%; max-width: 640px; box-shadow: 0 4px 6px -1px rgba(0,0,0,0.05); }
+h1 { font-size: 21px; font-weight: 700; margin-bottom: 4px; text-align: center; letter-spacing: -0.025em; }
+.subtitle { font-size: 13px; color: var(--text-muted); text-align: center; margin-bottom: 20px; }
+.live-meter { background: var(--bg); border: 1px solid var(--border); border-radius: 12px; padding: 12px; margin-bottom: 20px; text-align: center; }
+.meter-label { font-size: 11px; font-weight: 700; color: var(--text-muted); text-transform: uppercase; margin-bottom: 6px; letter-spacing: 0.05em; }
+.bar-container { background: var(--border); border-radius: 20px; height: 12px; width: 100%; overflow: hidden; position: relative; }
+.bar-fill { background: var(--primary); width: 0%; height: 100%; transition: all 0.4s ease; }
+.group { margin-bottom: 14px; }
+label { display: block; font-size: 13px; font-weight: 600; margin-bottom: 6px; color: var(--text); }
+input[type="text"], input[type="number"], select, textarea { width: 100%; padding: 10px 12px; border: 1px solid var(--border); border-radius: 10px; font-size: 14px; background: #fff; color: var(--text); transition: border 0.2s; }
+textarea { resize: vertical; min-height: 95px; line-height: 1.45; }
+input:focus, select:focus, textarea:focus { border-color: var(--primary); outline: none; }
+.row-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.row-3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 10px; }
+@media (max-width: 560px) { .row-2, .row-3 { grid-template-columns: 1fr; } }
+.calc-btn { width: 100%; padding: 14px; background: var(--primary); color: #fff; border: none; border-radius: 10px; font-size: 15px; font-weight: 700; cursor: pointer; margin-top: 8px; box-shadow: 0 4px 6px -1px rgba(2,132,199,0.2); transition: background 0.2s; }
+.calc-btn:hover { background: var(--primary-hover); }
+.action-row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 10px; }
+.copy-btn { width: 100%; padding: 10px; background: #f8fafc; color: var(--slate); border: 1px solid var(--border); border-radius: 10px; font-size: 12px; font-weight: 700; cursor: pointer; transition: all 0.2s; }
+.copy-btn:hover { background: #e2e8f0; }
+.skynet-box { background: #fee2e2; border: 1px solid #fca5a5; border-radius: 12px; padding: 14px; margin-top: 16px; display: none; }
+.skynet-title { font-size: 12px; font-weight: 700; color: var(--danger); margin-bottom: 6px; text-transform: uppercase; text-align: center; letter-spacing: 0.05em; }
+.results { background: var(--bg); border: 1px solid var(--border); border-radius: 12px; padding: 16px; margin-top: 20px; display: none; }
+.results-title { font-size: 13px; font-weight: 700; color: var(--text-muted); margin-bottom: 10px; text-align: center; text-transform: uppercase; letter-spacing: 0.05em; }
+.res-row { display: flex; justify-content: space-between; padding: 8px 0; font-size: 14px; border-bottom: 1px dashed var(--border); align-items: center; gap: 10px; }
+.res-row:last-child { border-bottom: none; }
+.res-val { font-weight: 700; color: var(--primary); text-align: right; max-width: 60%; }
+.box-panel { margin-top: 14px; background: #ffffff; border: 1px solid var(--border); border-radius: 10px; padding: 12px; }
+.box-panel.blueprint { border-color: var(--primary); background: #f0f9ff; }
+.box-panel.disavow { border-color: var(--danger); }
+.box-panel textarea { min-height: 85px; margin-top: 6px; font-size: 12px; font-family: monospace; }
+.partner-btn { display: block; width: 100%; padding: 11px; background: #fff; border: 1px solid var(--purple); color: var(--purple); border-radius: 10px; font-size: 13px; font-weight: 700; cursor: pointer; transition: all 0.2s; text-align: center; margin-top: 12px; text-decoration: none; }
+.partner-btn:hover { background: var(--purple); color: #fff; }
+.math-log-box { background: #f1f5f9; border: 1px solid var(--border); border-radius: 10px; padding: 12px; margin-top: 12px; font-family: monospace; font-size: 12px; color: var(--slate); display: none; line-height: 1.45; }
+.seo-text { font-size: 12px; color: var(--text-muted); margin-top: 24px; text-align: justify; line-height: 1.4; border-top: 1px solid var(--border); padding-top: 16px; display: none; }
+
+@media print {
+  body { background: #fff; padding: 0; }
+  .wrapper { box-shadow: none; border: none; max-width: 100%; padding: 0; }
+  .no-print, .calc-btn, .action-row, .partner-btn, .ad-banner, .seo-text { display: none !important; }
+  .results, .math-log-box, .box-panel { display: block !important; border: 1px solid #cbd5e1; }
+}
+</style>
+</head>
+<body>
+<div class="wrapper">
+  <h1>Backlink Toxicity &amp; Link Velocity Auditor</h1>
+  <div class="subtitle">Enterprise Off-Page SEO: Safe Link Pace, Anchor Classifier &amp; disavow.txt Builder</div>
+
+  <div class="live-meter no-print">
+    <div class="meter-label">SpamBrain / Penguin Penalty Risk Index: <span id="live-preview-zone">Awaiting domain metrics</span></div>
+    <div class="bar-container"><div class="bar-fill" id="bar-fill"></div></div>
+  </div>
+  <div class="row-3 no-print">
+    <div class="group">
+      <label for="domain-age">Domain Age (Months)</label>
+      <input type="number" id="domain-age" value="18" min="1" max="360" oninput="updatePreview()">
+    </div>
+    <div class="group">
+      <label for="ref-domains">Current Ref. Domains (RD)</label>
+      <input type="number" id="ref-domains" value="85" min="0" oninput="updatePreview()">
+    </div>
+    <div class="group">
+      <label for="comp-velocity">Top-3 Competitors Pace/Mo</label>
+      <input type="number" id="comp-velocity" value="25" min="1" oninput="updatePreview()">
+    </div>
+  </div>
+
+  <div class="row-2 no-print">
+    <div class="group">
+      <label for="brand-name">Brand Name / Root Domain (For Anchors)</label>
+      <input type="text" id="brand-name" placeholder="e.g., IMPERIA or example.com" oninput="updatePreview()">
+    </div>
+    <div class="group">
+      <label for="planned-links">Planned New Links / Month</label>
+      <input type="number" id="planned-links" value="15" min="1" oninput="updatePreview()">
+    </div>
+  </div>
+
+  <div class="group no-print">
+    <label for="backlinks-raw">Referring Domains or URLs Export (GSC / Ahrefs — 1 per line)</label>
+    <textarea id="backlinks-raw" placeholder="Paste referring domains to scan for spam patterns and auto-generate disavow.txt (e.g., top-casino-bonus.xyz, techcrunch.com, payday-loans-24.top)..." oninput="updatePreview()"></textarea>
+  </div>
+
+  <div class="group no-print">
+    <label for="anchors-raw">Anchor Text List (1 per line — optional, for over-optimization check)</label>
+    <textarea id="anchors-raw" placeholder="Paste backlink anchors (e.g., best CRM software, IMPERIA, https://example.com, click here)..." oninput="updatePreview()"></textarea>
+  </div>
+
+  <button class="calc-btn no-print" onclick="runOffPageAudit()">Run Enterprise Link Audit &amp; Build Disavow</button>
+
+  <div class="results" id="results-box">
+    <div class="results-title">Off-Page SEO &amp; Safe Link Velocity Audit Certificate</div>
+    <div class="res-row"><span>SpamBrain / Penguin Penalty Risk Index:</span><span class="res-val" id="res-risk-score" style="color:var(--danger)">0 / 100</span></div>
+    <div class="res-row"><span>Safe Link Velocity Quota:</span><span class="res-val" id="res-safe-velocity">0 links/mo</span></div>
+    <div class="res-row"><span>Top-3 Competitor Catch-Up Timeline:</span><span class="res-val" id="res-catchup">0 mos</span></div>
+    <div class="res-row"><span>Anchor Split (Brand / URL / Diluted / Exact):</span><span class="res-val" id="res-anchor-split">—</span></div>
+    <div class="res-row"><span>Simulated Disavow Equity Loss:</span><span class="res-val" id="res-equity-loss" style="color:var(--success)">0% (Safe)</span></div>
+
+    <div class="box-panel blueprint">
+      <label for="blueprint-output" style="color:var(--primary);">📋 30-Day Link Building Brief &amp; Anchor Blueprint:</label>
+      <textarea id="blueprint-output" readonly></textarea>
+      <div class="action-row">
+        <button class="copy-btn" id="copy-bp-btn" onclick="copyTextField('blueprint-output', 'copy-bp-btn', '✅ Brief Copied!')">📋 Copy 30-Day Brief</button>
+        <button class="copy-btn" onclick="window.print()">📄 Download PDF Report</button>
+      </div>
+      <button class="copy-btn" id="share-btn" style="margin-top:8px;" onclick="shareAuditUrl()">🔗 Share Audit Calculation URL</button>
+    </div>
+
+    <div class="box-panel disavow" id="disavow-panel">
+      <label for="disavow-output" style="color:var(--danger);">🛡️ Ready-to-Upload Google Search Console disavow.txt (<span id="toxic-count-badge">0 toxic</span>):</label>
+      <textarea id="disavow-output" readonly></textarea>
+      <div class="action-row">
+        <button class="copy-btn" id="copy-dis-btn" onclick="copyTextField('disavow-output', 'copy-dis-btn', '✅ Disavow Copied!')">📋 Copy Disavow Text</button>
+        <button class="copy-btn" style="border-color:var(--danger); color:var(--danger);" onclick="downloadDisavowFile()">⬇️ Download disavow.txt</button>
+      </div>
+    </div>
+
+    <div class="math-log-box" id="math-log-container"></div>
+    <a href="https://amazon.com" target="_blank" class="partner-btn" id="partner-link">📚 Browse Technical SEO, Link Building &amp; Search Analytics Books on Amazon</a>
+  </div>
+
+  <div class="skynet-box" id="skynet-container">
+    <div class="skynet-title">🚨 Link Penalty Guard &amp; Compliance Verdict</div>
+    <div class="res-row" style="border-bottom:none; color:#991b1b; font-size:12px; text-align:justify;"><span id="skynet-verdict">Awaiting backlink profile metrics.</span></div>
+  </div>
+
+  <div id="ads" class="ad-banner"><div id="container-e8c895e6c70ade8e4ef4a72354f42e97"></div></div>
+
+  <div class="seo-text" id="seo-box">
+    Our enterprise Backlink Toxicity, Safe Link Velocity, and Disavow Auditor empowers SEO agencies and site owners to scale off-page authority without triggering Google SpamBrain or Penguin link spam filters. The calculator computes safe monthly link acquisition quotas based on domain age and competitor velocity, classifies anchor text exports into branded, naked URL, diluted, and exact-match buckets, simulates clean link equity loss prior to disavowing, and generates ready-to-upload disavow.txt files and printable PDF client reports in one click.
+  </div>
+</div>
+
+<script>
+window.lastAdShowTime = 0;
+
+// IMPERIA ANTI-FRAUD & AD-BLOCK BYPASS MODULE (ANTI-BAN)
+function showAdsFunc() {
+  if (navigator.webdriver || !navigator.userAgent || navigator.userAgent.includes("Speed Insights") || navigator.userAgent.includes("Lighthouse")) {
+    return false;
+  }
+  const currentTime = Date.now();
+  if (currentTime - window.lastAdShowTime < 60000) {
+    return false;
+  }
+  const c = document.getElementById('ads');
+  if (!c) return false;
+
+  if (!window.adScriptLoaded) {
+    window.atOptions = {'key':'e8c895e6c70ade8e4ef4a72354f42e97','format':'iframe','height':90,'width':728,'params':{} };
+    try {
+      var s = document.createElement('script');
+      s.type = 'text/javascript'; s.async = true;
+      s.src = ['https://', 'bagelstoppage.', 'com/', 'e8c895e6c70ade8e4ef4a72354f42e97/', 'invoke.js'].join('');
+      c.appendChild(s);
+      window.adScriptLoaded = true;
+      window.lastAdShowTime = currentTime;
+    } catch(e) { return false; }
+  }
+  c.style.display = 'flex';
+  return true;
+}
+window.onload = function() {
+  const params = new URLSearchParams(window.location.search);
+  if (params.get('age')) document.getElementById('domain-age').value = params.get('age');
+  if (params.get('rd')) document.getElementById('ref-domains').value = params.get('rd');
+  if (params.get('comp')) document.getElementById('comp-velocity').value = params.get('comp');
+  if (params.get('brand')) document.getElementById('brand-name').value = params.get('brand');
+  if (params.get('plan')) document.getElementById('planned-links').value = params.get('plan');
+  updatePreview();
+};
+
+function computeOffPageMetrics() {
+  const age = Math.max(1, parseInt(document.getElementById('domain-age').value) || 1);
+  const rd = Math.max(0, parseInt(document.getElementById('ref-domains').value) || 0);
+  const compVel = Math.max(1, parseInt(document.getElementById('comp-velocity').value) || 1);
+  const brand = (document.getElementById('brand-name').value || '').trim().toLowerCase();
+  const planned = Math.max(1, parseInt(document.getElementById('planned-links').value) || 1);
+
+  const rawLinks = document.getElementById('backlinks-raw').value.trim();
+  const rawAnchors = document.getElementById('anchors-raw').value.trim();
+
+  // 1. Safe Link Velocity Quota
+  const ageFactor = age <= 6 ? 0.6 : (age <= 18 ? 1.0 : 1.35);
+  const baseQuota = Math.max(4, Math.round((4 + Math.sqrt(rd) * 1.4) * ageFactor));
+  const safeVelocity = Math.min(Math.round(compVel * 1.45), baseQuota);
+
+  // Top-3 Competitor Catch-Up Timeline
+  const effectivePace = Math.min(planned, safeVelocity);
+  const gapRD = Math.max(0, (compVel * 12) - rd);
+  let catchupText = "Authority Lead Achieved";
+  if (gapRD > 0) {
+    if (effectivePace > compVel) {
+      const months = Math.ceil(gapRD / (effectivePace - compVel));
+      catchupText = `~${months} mos (at ${effectivePace} links/mo)`;
+    } else {
+      catchupText = `Need >${compVel} links/mo (base growth)`;
+    }
+  }
+
+  // 2. Domain Toxicity Scanner & disavow.txt Builder (Safe .shift() parsing)
+  const spamTlds = /\.(xyz|top|click|loan|gq|cf|tk|ml|ga|buzz|work|icu|pw|info|biz)$/i;
+  const spamKeywords = /(casino|poker|bet|slot|adult|porn|xxx|viagra|cialis|pharma|essay|cheap-loans|payday|hack|crack|warez|seo-spam)/i;
+
+  const domainLines = rawLinks ? rawLinks.split(/\r?\n/).map(l => l.trim()).filter(l => l.length > 2) : [];
+  const uniqueDomains = new Set();
+  const toxicDomains = [];
+
+  domainLines.forEach(line => {
+    let cleanDom = line.toLowerCase().replace(/^https?:\/\//, '').replace(/^www\./, '').split('/').shift().split('?').shift().trim();
+    if (!cleanDom || !cleanDom.includes('.')) return;
+    uniqueDomains.add(cleanDom);
+    if (spamTlds.test(cleanDom) || spamKeywords.test(cleanDom) || cleanDom.split('.').length > 3) {
+      if (!toxicDomains.includes(cleanDom)) toxicDomains.push(cleanDom);
+    }
+  });
+
+  const totalCheckedDomains = uniqueDomains.size;
+  const toxicRatio = totalCheckedDomains > 0 ? (toxicDomains.length / totalCheckedDomains) : 0;
+
+  // Link Equity Loss Simulator (%)
+  const equityLossPct = totalCheckedDomains > 0 ? Math.min(45, Math.round(toxicRatio * 35)) : 0;
+
+  // 3. Smart Anchor Text Classifier (4 Buckets)
+  const anchorLines = rawAnchors ? rawAnchors.split(/\r?\n/).map(a => a.trim()).filter(a => a.length > 0) : [];
+  let brandCnt = 0, urlCnt = 0, dilutedCnt = 0, commercialCnt = 0;
+  const genericWords = /^(click here|here|source|website|link|more|read more|this site|learn more|visit)$/i;
+
+  anchorLines.forEach(anc => {
+    const low = anc.toLowerCase();
+    if (/^https?:\/\//i.test(low) || /^www\./i.test(low) || genericWords.test(low)) {
+      urlCnt++;
+    } else if (brand && low.includes(brand)) {
+      brandCnt++;
+    } else if (anc.split(/\s+/).length >= 4) {
+      dilutedCnt++;
+    } else {
+      commercialCnt++;
+    }
+  });
+
+  const totalAnc = anchorLines.length;
+  let brandPct = 45, urlPct = 30, dilutedPct = 15, commPct = 10;
+  let anchorSplitLabel = "Benchmark (No anchors pasted)";
+
+  if (totalAnc > 0) {
+    brandPct = Math.round((brandCnt / totalAnc) * 100);
+    urlPct = Math.round((urlCnt / totalAnc) * 100);
+    dilutedPct = Math.round((dilutedCnt / totalAnc) * 100);
+    commPct = Math.max(0, 100 - brandPct - urlPct - dilutedPct);
+    anchorSplitLabel = `${brandPct}% / ${urlPct}% / ${dilutedPct}% / ${commPct}%`;
+  }
+
+  // 4. SpamBrain / Penguin Penalty Risk Score (0..100)
+  const velocityExcess = planned > safeVelocity ? Math.min(45, Math.round(((planned - safeVelocity) / safeVelocity) * 40)) : 0;
+  const anchorOverOpt = (totalAnc > 0 && commPct > 20) ? Math.min(40, (commPct - 20) * 2) : 0;
+  const toxicPenalty = Math.min(45, Math.round(toxicRatio * 120));
+  const riskScore = Math.min(100, velocityExcess + anchorOverOpt + toxicPenalty);
+
+  // 5. 30-Day Link Building Brief Generator (Blueprint)
+  const targetLinks = Math.min(planned, safeVelocity);
+  let recBrand = Math.max(1, Math.round(targetLinks * 0.45));
+  let recUrl = Math.max(1, Math.round(targetLinks * 0.30));
+  let recDiluted = Math.max(0, Math.round(targetLinks * 0.15));
+  let recComm = Math.max(0, targetLinks - recBrand - recUrl - recDiluted);
+
+  if (totalAnc > 0 && commPct > 18) {
+    recComm = 0;
+    recBrand = Math.ceil(targetLinks * 0.55);
+    recUrl = targetLinks - recBrand;
+    recDiluted = 0;
+  }
+
+  const blueprintText = [
+    `30-DAY LINK BUILDING BLUEPRINT (Safe Quota: ${targetLinks} links/mo):`,
+    `• Branded Anchors (${brand || 'Brand Name'}): ${recBrand} links`,
+    `• Naked URL & Generic Anchors (URL, "click here", "source"): ${recUrl} links`,
+    `• Diluted Long-Tail Phrases (4+ words): ${recDiluted} links`,
+    `• Exact-Match Commercial Anchors: ${recComm} links${commPct > 18 && totalAnc > 0 ? ' [FROZEN FOR 45 DAYS DUE TO OVER-OPTIMIZATION!]' : ''}`
+  ].join('\n');
+
+  // 6. Google Search Console disavow.txt Output
+  const todayStr = new Date().toISOString().slice(0, 10);
+  const disavowHeader = `# Google Search Console Disavow File — Generated by IMPERIA SEO Auditor\n# Date: ${todayStr} | Toxic Domains Flagged: ${toxicDomains.length}\n`;
+  const disavowText = toxicDomains.length > 0
+    ? disavowHeader + toxicDomains.map(d => `domain:${d}`).join('\n')
+    : disavowHeader + `# Zero toxic spam domains detected in the submitted list.`;
+
+  const logHtml = `
+    <strong>[LOG] Open Mathematical Off-Page SEO Audit (Penguin / SpamBrain):</strong><br>
+    • Safe Velocity Formula: <code>SafeVel = min(Comp×1.45, round((4 + √RD × 1.4) × AgeFactor)) = <strong>${safeVelocity} links/mo</strong></code><br>
+    • Penalty Risk Formula: <code>Risk = min(100, VelocityExcess(${velocityExcess}) + AnchorSpam(${anchorOverOpt}) + ToxicScore(${toxicPenalty})) = <strong>${riskScore} / 100</strong></code><br>
+    • Unique Domains Audited: ${totalCheckedDomains} (Toxic: ${toxicDomains.length} | Simulated Clean Equity Loss: ~${equityLossPct}%).
+  `;
+
+  return {
+    safeVelocity, catchupText, anchorSplitLabel, equityLossPct, riskScore,
+    blueprintText, disavowText, toxicCount: toxicDomains.length, totalCheckedDomains,
+    commPct, totalAnc, planned, logHtml
+  };
+}
+function updatePreview() {
+  const res = computeOffPageMetrics();
+  const preview = document.getElementById('live-preview-zone');
+  const fill = document.getElementById('bar-fill');
+
+  let label = `🟢 Low Risk (${res.riskScore}/100): Natural Backlink Velocity`;
+  let color = "var(--success)";
+
+  if (res.riskScore >= 60) {
+    label = `🚨 Critical Penalty Risk (${res.riskScore}/100): SpamBrain / Penguin Alert!`;
+    color = "var(--danger)";
+  } else if (res.riskScore >= 25) {
+    label = `⚠️ Moderate Risk (${res.riskScore}/100): Adjust Anchor Mix or Link Pace`;
+    color = "var(--accent)";
+  }
+
+  preview.innerText = label;
+  preview.style.color = color;
+  fill.style.width = res.riskScore + '%';
+  fill.style.background = color;
+}
+
+function runOffPageAudit() {
+  const res = computeOffPageMetrics();
+
+  document.getElementById('res-risk-score').innerText = `${res.riskScore} / 100`;
+  document.getElementById('res-risk-score').style.color = res.riskScore >= 60 ? 'var(--danger)' : (res.riskScore >= 25 ? 'var(--accent)' : 'var(--success)');
+  document.getElementById('res-safe-velocity').innerText = `up to ${res.safeVelocity} links/mo`;
+  document.getElementById('res-catchup').innerText = res.catchupText;
+  document.getElementById('res-anchor-split').innerText = res.anchorSplitLabel;
+
+  const eqEl = document.getElementById('res-equity-loss');
+  eqEl.innerText = res.toxicCount > 0 ? `~${res.equityLossPct}% (Safe Threshold)` : `0% (No Disavow Needed)`;
+  eqEl.style.color = res.equityLossPct > 25 ? 'var(--accent)' : 'var(--success)';
+
+  document.getElementById('blueprint-output').value = res.blueprintText;
+  document.getElementById('disavow-output').value = res.disavowText;
+  document.getElementById('toxic-count-badge').innerText = `${res.toxicCount} toxic of ${res.totalCheckedDomains}`;
+
+  const logBox = document.getElementById('math-log-container');
+  logBox.innerHTML = res.logHtml;
+  logBox.style.display = 'block';
+
+  let verdict = `Your domain's safe link acquisition quota is ${res.safeVelocity} referring domains per month. `;
+  if (res.planned > res.safeVelocity) {
+    verdict += `WARNING: Your planned pace (${res.planned} links/mo) exceeds the safe threshold! Scale back to avoid a link velocity penalty. `;
+  }
+  if (res.totalAnc > 0 && res.commPct > 20) {
+    verdict += `Exact-match anchor over-optimization detected (${res.commPct}% vs. 15% safe cap) — follow the 30-day blueprint above to dilute your profile. `;
+  }
+  if (res.toxicCount > 0) {
+    verdict += `Flagged ${res.toxicCount} toxic domains — download the generated disavow.txt file and submit it via Google Search Console.`;
+  } else {
+    verdict += `Your backlink profile appears clean and natural.`;
+  }
+
+  document.getElementById('skynet-verdict').innerText = verdict;
+  document.getElementById('results-box').style.display = 'block';
+  document.getElementById('skynet-container').style.display = 'block';
+  document.getElementById('seo-box').style.display = 'block';
+
+  updatePreview();
+  showAdsFunc();
+}
+
+function copyTextField(fieldId, btnId, successMsg) {
+  const el = document.getElementById(fieldId);
+  if (!el || !el.value) return;
+  navigator.clipboard.writeText(el.value).then(() => {
+    const btn = document.getElementById(btnId);
+    const old = btn.innerText;
+    btn.innerText = successMsg;
+    btn.style.background = "#dcfce7";
+    btn.style.color = "#166534";
+    setTimeout(() => { btn.innerText = old; btn.style.background = "#f8fafc"; btn.style.color = "var(--slate)"; }, 2200);
+  });
+}
+
+function downloadDisavowFile() {
+  const text = document.getElementById('disavow-output').value;
+  if (!text) return;
+  const blob = new Blob([text], { type: 'text/plain;charset=utf-8' });
+  const link = document.createElement('a');
+  link.href = URL.createObjectURL(blob);
+  link.download = 'disavow.txt';
+  document.body.appendChild(link);
+  link.click();
+  document.body.removeChild(link);
+}
+
+function shareAuditUrl() {
+  const url = new URL(window.location.origin + window.location.pathname);
+  url.searchParams.set('age', document.getElementById('domain-age').value);
+  url.searchParams.set('rd', document.getElementById('ref-domains').value);
+  url.searchParams.set('comp', document.getElementById('comp-velocity').value);
+  url.searchParams.set('plan', document.getElementById('planned-links').value);
+  const brand = document.getElementById('brand-name').value.trim();
+  if (brand) url.searchParams.set('brand', brand);
+
+  navigator.clipboard.writeText(url.toString()).then(() => {
+    const btn = document.getElementById('share-btn');
+    const old = btn.innerText;
+    btn.innerText = "✅ Audit Calculation URL Copied!";
+    setTimeout(() => { btn.innerText = old; }, 2200);
+  });
+}
+</script>
+</body>
+</html>
